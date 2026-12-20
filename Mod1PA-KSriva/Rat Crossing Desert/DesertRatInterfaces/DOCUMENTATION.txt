@@ -1,0 +1,55 @@
+RAT CROSSING DESERT - DOCUMENTATION
+
+HOW TO RUN (from this folder)
+  javac -d out src\interfacePackage\*.java src\classPackage\*.java
+  java -cp out classPackage.ControlDriver
+
+IPO
+  Input:   Desert size N (N x N grid, N >= 2); y/n to run again.
+  Process: Rats start at (0,0) and move randomly one cell at a time toward
+           (N-1,N-1). Each cell entered wears the rat down or refreshes it.
+           Rats die of exhaustion or disappear down holes; a new rat then
+           starts at (0,0). Repeat until one rat reaches (N-1,N-1).
+  Output:  Number of rats used, rats that died of exhaustion, rats that
+           disappeared down holes, the successful path, and a map of the desert.
+
+CLASSES
+  ControlDriver - static; main(); controls move timing; starts new rats.
+  Desert        - builds grid; starts/moves rats; tracks paths; prints results.
+  Cell          - houses a rat; wears down/refreshes it; keeps graveyard.
+  Hole          - extends Cell; rat escapes (10%), is transported to another
+                  hole (80%), or stays (10%); counts lost rats.
+  Rat           - ID, exhaustion level (max 20), random direction.
+  RatStatus     - rat ID (final) and state (0 waiting, 1 gone, -1 finished).
+  ObjectGenerator - static factory returning interface types.
+
+ALGORITHM
+  ControlDriver:
+    repeat:
+      desert = createNewDesert()              (asks for size)
+      status = desert.startRat()
+      while status.state != -1:
+        if status.state == 1: remove ID; status = desert.startRat()
+        else: status = desert.moveRat(status.ID)
+      show statistics and map; ask to run again
+  Desert.moveRat(id):
+    cell = rat's current cell; rat = cell.retrieveRat(id)
+    if rat == null: return state 1 (rat vanished)
+    direction = rat.move(); compute next cell
+    if next is off the grid: stay in the same cell (still counts as a move)
+    location = nextCell.receiveRat(rat); add location to rat's path
+    state = 1 if rat died; -1 if at (N-1,N-1); else 0
+  Cell.receiveRat(rat):
+    50%: rat.wearDown()  else rat.refresh()
+    if rat alive: store it; else: put it in the graveyard
+  Hole.receiveRat(rat):
+    roll: <10% rat escapes (not stored, lost count +1);
+          <90% send to a random other hole (if any);
+          else treat like a normal cell
+
+DIRECTIONS: N, NW, W, SW, S, SE, E, NE (N = up a row, W = left a column).
+
+NOTES
+  - Rats moved by a hole appear at the other hole in the path.
+  - ObjectGenerator.java was provided; its imports were changed to
+    interfacePackage and createNewRat() returns RatInterface.

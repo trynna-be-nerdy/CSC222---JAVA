@@ -1,0 +1,6 @@
+/**
+ * Rectangle
+ */
+public class Rectangle {
+
+}
